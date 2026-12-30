@@ -152,22 +152,15 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    .works-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
-    .work-item { position: relative; cursor: pointer; overflow: hidden; background: var(--linen); }
-    .work-thumb { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; transition: transform 0.6s ease; }
-    .work-thumb-ph { width: 100%; aspect-ratio: 3/4; display: block; transition: transform 0.6s ease; }
-    .work-item:hover .work-thumb,
-    .work-item:hover .work-thumb-ph { transform: scale(1.04); }
-    .work-overlay {
-      position: absolute; inset: 0; background: rgba(26,24,21,0);
-      display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 24px; transition: background 0.4s;
-    }
-    .work-item:hover .work-overlay { background: rgba(26,24,21,0.62); }
-    .work-info { opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s; }
-    .work-item:hover .work-info { opacity: 1; transform: translateY(0); }
-    .work-title { font-family: var(--font-body); font-style: italic; font-size: 17px; color: var(--cream); margin-bottom: 4px; }
-    .work-meta { font-family: var(--font-display); font-weight: 300; font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--stone); }
+    /* Justified rows: every painting whole, at its own proportions. Rows are built by layoutGrids(). */
+    .works-grid { display: flex; flex-direction: column; gap: 44px; }
+    .work-row { display: flex; gap: 24px; align-items: flex-start; }
+    .work-item { display: block; min-width: 0; cursor: pointer; }
+    .work-frame { display: block; position: relative; background: var(--linen); }
+    .work-thumb { width: 100%; height: auto; display: block; }
+    .work-caption { display: block; padding-top: 12px; text-align: left; }
+    .work-title { display: block; font-family: var(--font-body); font-style: italic; font-size: 18px; line-height: 1.3; color: var(--ink); margin-bottom: 5px; }
+    .work-meta { display: block; font-family: var(--font-display); font-weight: 300; font-size: 12px; letter-spacing: 0.03em; line-height: 1.55; color: var(--slate); }
     .work-badge {
       position: absolute; top: 14px; right: 14px;
       font-family: var(--font-display); font-size: 9px; font-weight: 300;
@@ -176,7 +169,7 @@
     }
     .work-item:hover .work-badge { opacity: 1; }
     .badge-avail { background: var(--charcoal); color: var(--cream); }
-    .badge-sold  { border: 1px solid var(--slate); color: var(--stone); }
+    .badge-sold  { background: var(--warm-white); border: 1px solid var(--stone); color: var(--slate); }
 
     /* LIGHTBOX */
     .lightbox {
@@ -226,7 +219,7 @@
     .shop-intro { font-size: 17px; color: var(--slate); max-width: 540px; font-style: italic; margin-top: -24px; margin-bottom: 0; }
     .shop-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 48px; }
     .shop-card { background: var(--warm-white); border: 1px solid var(--stone); overflow: hidden; }
-    .shop-card-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+    .shop-card-img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: var(--cream); display: block; }
     .shop-card-img-ph { width: 100%; aspect-ratio: 4/3; display: block; }
     .shop-card-body { padding: 22px 26px 28px; }
     .shop-card-type { font-family: var(--font-display); font-weight: 300; font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
@@ -306,10 +299,16 @@
       nav { padding: 0 24px; }
       .nav-links { gap: 20px; }
       .hero { grid-template-columns: 1fr; }
-      .hero-image { display: none; }
-      .hero-text { padding: 60px 24px; }
+      .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-top: calc(var(--nav-h) + 40px); padding-bottom: 60px; }
+      .hero-text { display: contents; }
+      .hero-eyebrow, .hero-name, .hero-tagline, .hero-cta { margin-left: 24px; margin-right: 24px; }
+      .hero-eyebrow { order: 1; margin-bottom: 18px; }
+      .hero-name { order: 2; }
+      .hero-image { order: 3; height: auto; margin-bottom: 36px; }
+      .hero-image img { height: auto; }
+      .hero-tagline { order: 4; max-width: 560px; margin-bottom: 40px; }
+      .hero-cta { order: 5; white-space: nowrap; flex-wrap: wrap; }
       #works, #new-work { padding: 80px 24px; }
-      .works-grid { grid-template-columns: 1fr 1fr; }
       .shop-inner { padding: 0 24px; }
       .shop-grid { grid-template-columns: 1fr 1fr; }
       #about { grid-template-columns: 1fr; padding: 80px 24px; }
@@ -323,8 +322,49 @@
       .cv-row { grid-template-columns: 76px 1fr; }
     }
     @media (max-width: 600px) {
-      .works-grid { grid-template-columns: 1fr; }
       .shop-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ONE PAINTING PER ROW, AND LIGHTBOX, ON PHONES */
+    @media (max-width: 599px) {
+      .works-tabs { justify-content: space-between; column-gap: 12px; }
+      .tab-btn { margin-right: 0; font-size: 10px; letter-spacing: 0.1em; white-space: nowrap; }
+      .works-grid { gap: 40px; }
+      .work-row { flex-direction: column; gap: 40px; }
+      .work-row .work-item { flex: none !important; width: 100%; }
+      .lightbox { display: none; padding: 64px 0 40px; overflow-y: auto; align-items: flex-start; touch-action: pan-y pinch-zoom; }
+      .lightbox.open { display: flex; }
+      .lb-inner { width: 100%; max-width: none; max-height: none; align-items: flex-start; margin: auto 0; }
+      .lb-img-wrap { width: 100%; max-height: none; }
+      .lb-img-wrap img { width: 100%; max-width: 100%; height: auto; max-height: none; }
+      .lb-info { max-width: none; padding: 0 24px; }
+      .lb-nav { position: fixed; top: 8px; transform: none; font-size: 28px; padding: 8px 14px; line-height: 1; }
+      .lb-prev { left: 10px; } .lb-next { right: auto; left: 66px; }
+      .lb-close { top: 8px; right: 10px; padding: 8px 14px; }
+    }
+
+    /* PHONE MENU */
+    .nav-name { white-space: nowrap; }
+    .menu-btn { display: none; }
+    @media (max-width: 599px) {
+      .menu-btn {
+        display: flex; flex-direction: column; justify-content: center; gap: 6px;
+        width: 44px; height: 44px; padding: 0 10px; margin-right: -10px;
+        background: none; border: none; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .menu-btn span { display: block; height: 1px; background: var(--ink); transition: transform 0.25s, opacity 0.25s; }
+      .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+      .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+      .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+      .nav-links {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; gap: 0; padding: 8px 0 16px;
+        background: var(--warm-white); border-bottom: 1px solid var(--linen);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 15px 24px; font-size: 13px; }
+      .nav-links a::after { display: none; }
     }
 
     /* ARCHIVE */
@@ -341,7 +381,6 @@
       max-height: 0; overflow: hidden;
       transition: max-height 0.8s cubic-bezier(0.4,0,0.2,1);
     }
-    .archive-panel.open { max-height: 9999px; }
     .archive-note {
       font-family: var(--font-body); font-size: 15px; color: var(--slate);
       margin: 40px 0 32px; font-style: italic;
@@ -369,11 +408,12 @@
   <!-- NAV -->
   <nav>
     <span class="nav-name">Read Lockhart</span>
-    <ul class="nav-links">
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="nav-links">
       <li><a href="#works">Works</a></li>
-      <li><a href="#shop">Shop</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="cv.html">CV</a></li>
+      <li><a href="#shop">Shop</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
@@ -393,7 +433,7 @@
       <!-- TO ADD YOUR FEATURED PAINTING:
            Replace the div below with:
            <img src="images/hero.jpg" alt="[Painting title], [year]"> -->
-      <img src="The_Preparation_for_the_Last_Supper.jpg" alt="The Preparation for the Last Supper, 2014" style="object-position: center top;">
+      <img src="The_Preparation_for_the_Last_Supper.jpg" alt="The Preparation for the Last Supper, 2014, Oil on linen" style="object-position: center top;">
     </div>
   </div>
 
@@ -432,18 +472,6 @@
       </div>
     </div>
   </section>
-
-  <hr class="full-rule">
-
-  <!-- SHOP -->
-  <div id="shop">
-    <div class="shop-inner">
-      <p class="section-label">Available Works</p>
-      <h2 class="section-title fade-up">Prints &amp; Originals</h2>
-      <p class="shop-intro">Original works are available by inquiry. Fine art giclée prints are available in multiple sizes, framed or unframed, through a trusted fine art print studio.</p>
-      <div class="shop-grid" id="shop-grid"></div>
-    </div>
-  </div>
 
   <hr class="full-rule">
 
@@ -510,6 +538,18 @@
 
   <hr class="full-rule">
 
+  <!-- SHOP -->
+  <div id="shop">
+    <div class="shop-inner">
+      <p class="section-label">Available Works</p>
+      <h2 class="section-title fade-up">Prints &amp; Originals</h2>
+      <p class="shop-intro">Original works are available by inquiry. Fine art giclée prints are available in multiple sizes, framed or unframed, through a trusted fine art print studio.</p>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <hr class="full-rule">
+
   <!-- CONTACT -->
   <div id="contact">
     <div class="contact-inner">
@@ -560,83 +600,83 @@
   <script>
     // NEW WORK  (shown only in the New Work section). Set status to "available" or "sold".
     var newData = [
-      { id:14, title:"Ground Control to Major Tom", medium:"Oil on panel", size:"24 \u00d7 16.5 in (61 \u00d7 42 cm)", year:"2026", category:"new", status:"available", img:"Ground_Control_to_Major_Tom.jpg", bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
-      { id:15, title:"Grace", medium:"Oil on panel", size:"15.75 \u00d7 11.75 in (40 \u00d7 30 cm)", year:"2026", category:"new", status:"available", img:"Grace.jpg", bg:"linear-gradient(165deg,#5a4830 0%,#382818 100%)", desc:"" },
-      { id:16, title:"Kris Resting", medium:"Oil on panel", size:"11.75 \u00d7 15.75 in (30 \u00d7 40 cm)", year:"2026", category:"new", status:"available", img:"Kris_Resting.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
+      { id:14, title:"Ground Control to Major Tom", medium:"Oil on panel", size:"24 \u00d7 16.5 in (61 \u00d7 42 cm)", year:"2026", category:"new", status:"available", img:"Ground_Control_to_Major_Tom.jpg", w:1371, h:2000, bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
+      { id:15, title:"Grace", medium:"Oil on panel", size:"15.75 \u00d7 11.75 in (40 \u00d7 30 cm)", year:"2026", category:"new", status:"available", img:"Grace.jpg", w:1482, h:2000, bg:"linear-gradient(165deg,#5a4830 0%,#382818 100%)", desc:"" },
+      { id:16, title:"Kris Resting", medium:"Oil on panel", size:"11.75 \u00d7 15.75 in (30 \u00d7 40 cm)", year:"2026", category:"new", status:"available", img:"Kris_Resting.jpg", w:2000, h:1436, bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
     ];
 
     // ─────────────────────────────────────────────
     // FRONT PAGE WORKS  (13 selected works)
     // ─────────────────────────────────────────────
     var worksData = [
-      { id:1,  title:"The Preparation for the Last Supper", medium:"Oil on linen", size:"82 \u00d7 144 in", year:"2014", category:"past", status:"sold", img:"The_Preparation_for_the_Last_Supper.jpg", bg:"linear-gradient(165deg,#5c5248 0%,#32281e 100%)", desc:"MFA thesis work. Pennsylvania Academy of the Fine Arts, 2014." },
-      { id:2,  title:"The Allegory of the Cave", medium:"Oil on linen", size:"84 \u00d7 122 in", year:"2012", category:"past", status:"sold", img:"The_Allegory_of_the_Cave.jpg", bg:"linear-gradient(165deg,#7a6a50 0%,#4a3e2e 100%)", desc:"" },
-      { id:3,  title:"The Narrator", medium:"Oil on linen", size:"80 \u00d7 110 in", year:"2015", category:"past", status:"sold", img:"The_Narrator.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201c10 100%)", desc:"" },
-      { id:4,  title:"The Theater of Michael Fried", medium:"Oil on canvas", size:"54 \u00d7 66 in", year:"2013", category:"past", status:"sold", img:"The_Theater_of_Michael_Fried.jpg", bg:"linear-gradient(165deg,#2a2018 0%,#5c3020 100%)", desc:"" },
-      { id:6,  title:"The Descent", medium:"Oil on linen", size:"80 \u00d7 116 in", year:"2015", category:"available", status:"available", img:"The_Descent.jpg", bg:"linear-gradient(165deg,#5a5248 0%,#2e2a24 100%)", desc:"" },
-      { id:7,  title:"Big Night", medium:"Oil on canvas", size:"40 \u00d7 60 in", year:"2016", category:"past", status:"sold", img:"Big_Night.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201808 100%)", desc:"" },
-      { id:8,  title:"The Start", medium:"Oil on panel", size:"48 \u00d7 60 in", year:"2012", category:"past", status:"sold", img:"The_Start.jpg", bg:"linear-gradient(165deg,#3a3838 0%,#1e1c1a 100%)", desc:"" },
-      { id:9,  title:"These Are the Parties I Remember", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"These_are_the_Parties_I_remember.jpg", bg:"linear-gradient(165deg,#8a7040 0%,#5a4820 100%)", desc:"" },
-      { id:10, title:"The Cave of Forgotten Dimensions", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_Cave_of_Forgotten_Dimensions.jpg", bg:"linear-gradient(165deg,#3a2818 0%,#5a3820 100%)", desc:"" },
-      { id:11, title:"The World He Makes for Himself", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_World_He_Makes_for_Himself.jpg", bg:"linear-gradient(165deg,#6a7840 0%,#3a4820 100%)", desc:"" },
-      { id:12, title:"After Larry, His Three Planes", medium:"Oil on linen", size:"30 \u00d7 52 in", year:"2019", category:"available", status:"available", img:"After_Larry_His_Three_Planes.jpg", bg:"linear-gradient(165deg,#208060 0%,#104830 100%)", desc:"For Larry Bell. On the three spatial planes of glass: surface, thickness, depth." },
-      { id:13, title:"The Prize", medium:"Oil on linen", size:"60 \u00d7 72 in", year:"2011\u20132025", category:"available", status:"available", img:"The_Prize.jpg", bg:"linear-gradient(165deg,#c8a870 0%,#8a6a3a 100%)", desc:"" },
-      { id:5,  title:"The Death of the Artist", medium:"Oil on linen", size:"80 \u00d7 132 in", year:"2012", category:"available", status:"available", img:"The_Death_of_the_Artist.jpg", bg:"linear-gradient(165deg,#3a3530 0%,#232018 100%)", desc:"" },
+      { id:1,  title:"The Preparation for the Last Supper", medium:"Oil on linen", size:"82 \u00d7 144 in", year:"2014", category:"past", status:"sold", img:"The_Preparation_for_the_Last_Supper.jpg", w:2000, h:1061, bg:"linear-gradient(165deg,#5c5248 0%,#32281e 100%)", desc:"MFA thesis work. Pennsylvania Academy of the Fine Arts, 2014." },
+      { id:2,  title:"The Allegory of the Cave", medium:"Oil on linen", size:"84 \u00d7 122 in", year:"2012", category:"past", status:"sold", img:"The_Allegory_of_the_Cave.jpg", w:2000, h:1122, bg:"linear-gradient(165deg,#7a6a50 0%,#4a3e2e 100%)", desc:"" },
+      { id:3,  title:"The Narrator", medium:"Oil on linen", size:"80 \u00d7 110 in", year:"2015", category:"past", status:"sold", img:"The_Narrator.jpg", w:1200, h:839, bg:"linear-gradient(165deg,#3a3020 0%,#201c10 100%)", desc:"" },
+      { id:4,  title:"The Theater of Michael Fried", medium:"Oil on canvas", size:"54 \u00d7 66 in", year:"2013", category:"past", status:"sold", img:"The_Theater_of_Michael_Fried.jpg", w:2982, h:2376, bg:"linear-gradient(165deg,#2a2018 0%,#5c3020 100%)", desc:"" },
+      { id:6,  title:"The Descent", medium:"Oil on linen", size:"80 \u00d7 116 in", year:"2015", category:"available", status:"available", img:"The_Descent.jpg", w:2000, h:1458, bg:"linear-gradient(165deg,#5a5248 0%,#2e2a24 100%)", desc:"" },
+      { id:7,  title:"Big Night", medium:"Oil on canvas", size:"40 \u00d7 60 in", year:"2016", category:"past", status:"sold", img:"Big_Night.jpg", w:2583, h:1722, bg:"linear-gradient(165deg,#3a3020 0%,#201808 100%)", desc:"" },
+      { id:8,  title:"The Start", medium:"Oil on panel", size:"48 \u00d7 60 in", year:"2012", category:"past", status:"sold", img:"The_Start.jpg", w:1240, h:934, bg:"linear-gradient(165deg,#3a3838 0%,#1e1c1a 100%)", desc:"" },
+      { id:9,  title:"These Are the Parties I Remember", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"These_are_the_Parties_I_remember.jpg", w:1556, h:1573, bg:"linear-gradient(165deg,#8a7040 0%,#5a4820 100%)", desc:"" },
+      { id:10, title:"The Cave of Forgotten Dimensions", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_Cave_of_Forgotten_Dimensions.jpg", w:1183, h:1208, bg:"linear-gradient(165deg,#3a2818 0%,#5a3820 100%)", desc:"" },
+      { id:11, title:"The World He Makes for Himself", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_World_He_Makes_for_Himself.jpg", w:1673, h:1697, bg:"linear-gradient(165deg,#6a7840 0%,#3a4820 100%)", desc:"" },
+      { id:12, title:"After Larry, His Three Planes", medium:"Oil on linen", size:"30 \u00d7 52 in", year:"2019", category:"available", status:"available", img:"After_Larry_His_Three_Planes.jpg", w:1821, h:1060, bg:"linear-gradient(165deg,#208060 0%,#104830 100%)", desc:"For Larry Bell. On the three spatial planes of glass: surface, thickness, depth." },
+      { id:13, title:"The Prize", medium:"Oil on linen", size:"60 \u00d7 72 in", year:"2011\u20132025", category:"available", status:"available", img:"The_Prize.jpg", w:2000, h:1500, bg:"linear-gradient(165deg,#c8a870 0%,#8a6a3a 100%)", desc:"" },
+      { id:5,  title:"The Death of the Artist", medium:"Oil on linen", size:"80 \u00d7 132 in", year:"2012", category:"available", status:"available", img:"The_Death_of_the_Artist.jpg", w:2000, h:1368, bg:"linear-gradient(165deg,#3a3530 0%,#232018 100%)", desc:"" },
     ];
 
     // ─────────────────────────────────────────────
     // ARCHIVE WORKS
     // ─────────────────────────────────────────────
     var archiveData = [
-      { id:101, title:"Cleaning Up After the Last Supper", medium:"Oil on linen", size:"72 \u00d7 96 in", year:"2014", status:"sold", img:"Cleaning_Up_After_The_Last_Supper.jpg", bg:"linear-gradient(165deg,#4a4238 0%,#28221a 100%)", desc:"Permanent collection, Pennsylvania Academy of the Fine Arts, Philadelphia." },
-      { id:102, title:"Flay", medium:"Oil on canvas", size:"52 \u00d7 70 in", year:"2014", status:"sold", img:"Flay.jpg", bg:"linear-gradient(165deg,#8a5030 0%,#5a2810 100%)", desc:"" },
-      { id:103, title:"The Forms of Fracture", medium:"Oil on panel", size:"30 \u00d7 42 in", year:"2013", status:"sold", img:"The_Forms_of_Fracture.jpg", bg:"linear-gradient(165deg,#c8b870 0%,#8a8030 100%)", desc:"" },
-      { id:104, title:"Empty", medium:"Oil on canvas", size:"42 \u00d7 48 in", year:"2014", status:"sold", img:"Empty.jpg", bg:"linear-gradient(165deg,#484038 0%,#282018 100%)", desc:"" },
-      { id:105, title:"The Wedding", medium:"Oil on canvas", size:"74 \u00d7 86 in", year:"2015", status:"sold", img:"The_Wedding.jpg", bg:"linear-gradient(165deg,#3c3830 0%,#24201a 100%)", desc:"" },
-      { id:106, title:"The Soloist", medium:"Oil on linen", size:"48 \u00d7 72 in", year:"2015", status:"available", img:"The_Soloist.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#604020 100%)", desc:"" },
-      { id:107, title:"The Writer", medium:"Oil on linen", size:"36 \u00d7 22 in", year:"2008", status:"available", img:"The_Writer.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:108, title:"The Poet", medium:"Oil on linen", size:"28 \u00d7 18 in", year:"2011", status:"available", img:"The_Poet.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:109, title:"Remembrance of Things Past", medium:"Oil on panel", size:"30 \u00d7 24 in", year:"2010", status:"available", img:"Remembrance_of_Times_Past.jpg", bg:"linear-gradient(165deg,#5a5848 0%,#383828 100%)", desc:"" },
-      { id:110, title:"The Approaching Storm", medium:"Oil on panel", size:"20 \u00d7 30 in", year:"2013", status:"available", img:"The_Approaching_Storm.jpg", bg:"linear-gradient(165deg,#5a6878 0%,#303848 100%)", desc:"" },
-      { id:111, title:"Looking at Valdez", medium:"Oil on panel", size:"16 \u00d7 20 in", year:"2011", status:"available", img:"Looking_at_Valdez.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
-      { id:112, title:"The John Dunn Bridge", medium:"Oil on panel", size:"39 \u00d7 39 in", year:"2013", status:"sold", img:"The_John_Dunn_Bridge.jpg", bg:"linear-gradient(165deg,#485848 0%,#283828 100%)", desc:"" },
-      { id:113, title:"The Maskmaker", medium:"Oil on linen", size:"24 \u00d7 36 in", year:"2011", status:"sold", img:"The_Maskmaker.jpg", bg:"linear-gradient(165deg,#3a3028 0%,#201810 100%)", desc:"" },
-      { id:114, title:"The Weight of Art", medium:"Oil on linen", size:"50 \u00d7 50 in", year:"2014", status:"sold", img:"The_Weight_of_Art.jpg", bg:"linear-gradient(165deg,#5a4030 0%,#382818 100%)", desc:"" },
-      { id:115, title:"Plating", medium:"Oil on linen", size:"48 \u00d7 48 in", year:"2014", status:"sold", img:"Plating_Paint.jpg", bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
-      { id:116, title:"Memory of Rome", medium:"Oil on canvas", size:"38 \u00d7 46 in", year:"2014", status:"sold", img:"Memory_of_Rome.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:117, title:"Seeking Sun", medium:"Oil on canvas", size:"40 \u00d7 30 in", year:"2010", status:"sold", img:"Seeking_Sun.jpg", bg:"linear-gradient(165deg,#c8a830 0%,#986810 100%)", desc:"" },
-      { id:118, title:"Rebirth", medium:"Oil on panel", size:"48 \u00d7 60 in", year:"2011", status:"sold", img:"Rebirth.jpg", bg:"linear-gradient(165deg,#3a4858 0%,#182838 100%)", desc:"" },
-      { id:119, title:"Reflections", medium:"Oil on canvas", size:"28 \u00d7 34 in", year:"2014", status:"sold", img:"Reflections.jpg", bg:"linear-gradient(165deg,#485870 0%,#283848 100%)", desc:"" },
-      { id:120, title:"Big Night (Empty Table)", medium:"Oil on canvas", size:"40 \u00d7 60 in", year:"2016", status:"sold", img:"Empty.jpg", bg:"linear-gradient(165deg,#303838 0%,#181818 100%)", desc:"" },
-      { id:121, title:"The First Date", medium:"Oil on linen", size:"28 \u00d7 20 in", year:"2017", status:"sold", img:"The_First_Date.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:122, title:"Beautiful Julia", medium:"Oil on illustration board", size:"24 \u00d7 36 in", year:"2008", status:"sold", img:"Beautiful_Julia.jpg", bg:"linear-gradient(165deg,#5a4838 0%,#382818 100%)", desc:"" },
-      { id:123, title:"She Found Something", medium:"Oil on canvas", size:"14 \u00d7 10 in", year:"2009", status:"sold", img:"She_Found_Something.jpg", bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
-      { id:124, title:"Anonymous", medium:"Oil on panel", size:"32 \u00d7 26 in", year:"2013", status:"sold", img:"Anonymous.jpg", bg:"linear-gradient(165deg,#5a4840 0%,#382820 100%)", desc:"" },
-      { id:125, title:"Amanda Lee Anderson", medium:"Oil on panel", size:"24 \u00d7 18 in", year:"2008", status:"sold", img:"Amanda_Lee_Anderson.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:126, title:"Keeping", medium:"Oil on illustration board", size:"12 \u00d7 16 in", year:"2011", status:"available", img:"Keeping.jpg", bg:"linear-gradient(165deg,#686030 0%,#484010 100%)", desc:"" },
-      { id:127, title:"Plating 1", medium:"Oil on illustration board", size:"20 \u00d7 24 in", year:"2013", status:"available", img:"Plating_1.jpg", bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
-      { id:128, title:"Mr. Garcia's Sheep", medium:"Pencil on illustration board", size:"48 \u00d7 36 in", year:"2012", status:"sold", img:"Mr_Garcias_Sheep.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
-      { id:129, title:"The Horse Trophy", medium:"Oil on metal", size:"30 \u00d7 46 \u00d7 20 in", year:"2018", status:"sold", img:"The_Horse-Trophy.jpg", bg:"linear-gradient(165deg,#8a7860 0%,#5a4830 100%)", desc:"Oil painted directly on a found metal trough. References Roman sarcophagus relief." },
-      { id:130, title:"Self Portrait in Profile", medium:"Pencil on paper", size:"40 \u00d7 28 in", year:"2007", status:"sold", img:"Self_Portrait_in_Profile.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:101, title:"Cleaning Up After the Last Supper", medium:"Oil on linen", size:"72 \u00d7 96 in", year:"2014", status:"sold", img:"Cleaning_Up_After_The_Last_Supper.jpg", w:2000, h:1673, bg:"linear-gradient(165deg,#4a4238 0%,#28221a 100%)", desc:"Permanent collection, Pennsylvania Academy of the Fine Arts, Philadelphia." },
+      { id:102, title:"Flay", medium:"Oil on canvas", size:"52 \u00d7 70 in", year:"2014", status:"sold", img:"Flay.jpg", w:1000, h:761, bg:"linear-gradient(165deg,#8a5030 0%,#5a2810 100%)", desc:"" },
+      { id:103, title:"The Forms of Fracture", medium:"Oil on panel", size:"30 \u00d7 42 in", year:"2013", status:"sold", img:"The_Forms_of_Fracture.jpg", w:3602, h:2532, bg:"linear-gradient(165deg,#c8b870 0%,#8a8030 100%)", desc:"" },
+      { id:104, title:"Empty", medium:"Oil on canvas", size:"42 \u00d7 48 in", year:"2014", status:"sold", img:"Empty.jpg", w:3299, h:2549, bg:"linear-gradient(165deg,#484038 0%,#282018 100%)", desc:"" },
+      { id:105, title:"The Wedding", medium:"Oil on canvas", size:"74 \u00d7 86 in", year:"2015", status:"sold", img:"The_Wedding.jpg", w:2000, h:1639, bg:"linear-gradient(165deg,#3c3830 0%,#24201a 100%)", desc:"" },
+      { id:106, title:"The Soloist", medium:"Oil on linen", size:"48 \u00d7 72 in", year:"2015", status:"available", img:"The_Soloist.jpg", w:3000, h:2178, bg:"linear-gradient(165deg,#3a3020 0%,#604020 100%)", desc:"" },
+      { id:107, title:"The Writer", medium:"Oil on linen", size:"36 \u00d7 22 in", year:"2008", status:"available", img:"The_Writer.jpg", w:5488, h:9938, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:108, title:"The Poet", medium:"Oil on linen", size:"28 \u00d7 18 in", year:"2011", status:"available", img:"The_Poet.jpg", w:1022, h:1619, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:109, title:"Remembrance of Things Past", medium:"Oil on panel", size:"30 \u00d7 24 in", year:"2010", status:"available", img:"Remembrance_of_Times_Past.jpg", w:727, h:1000, bg:"linear-gradient(165deg,#5a5848 0%,#383828 100%)", desc:"" },
+      { id:110, title:"The Approaching Storm", medium:"Oil on panel", size:"20 \u00d7 30 in", year:"2013", status:"available", img:"The_Approaching_Storm.jpg", w:2136, h:1311, bg:"linear-gradient(165deg,#5a6878 0%,#303848 100%)", desc:"" },
+      { id:111, title:"Looking at Valdez", medium:"Oil on panel", size:"16 \u00d7 20 in", year:"2011", status:"available", img:"Looking_at_Valdez.jpg", w:1784, h:1560, bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
+      { id:112, title:"The John Dunn Bridge", medium:"Oil on panel", size:"39 \u00d7 39 in", year:"2013", status:"sold", img:"The_John_Dunn_Bridge.jpg", w:1631, h:1617, bg:"linear-gradient(165deg,#485848 0%,#283828 100%)", desc:"" },
+      { id:113, title:"The Maskmaker", medium:"Oil on linen", size:"24 \u00d7 36 in", year:"2011", status:"sold", img:"The_Maskmaker.jpg", w:996, h:713, bg:"linear-gradient(165deg,#3a3028 0%,#201810 100%)", desc:"" },
+      { id:114, title:"The Weight of Art", medium:"Oil on linen", size:"50 \u00d7 50 in", year:"2014", status:"sold", img:"The_Weight_of_Art.jpg", w:813, h:800, bg:"linear-gradient(165deg,#5a4030 0%,#382818 100%)", desc:"" },
+      { id:115, title:"Plating", medium:"Oil on linen", size:"48 \u00d7 48 in", year:"2014", status:"sold", img:"Plating_Paint.jpg", w:2574, h:2514, bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
+      { id:116, title:"Memory of Rome", medium:"Oil on canvas", size:"38 \u00d7 46 in", year:"2014", status:"sold", img:"Memory_of_Rome.jpg", w:3390, h:2543, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:117, title:"Seeking Sun", medium:"Oil on canvas", size:"40 \u00d7 30 in", year:"2010", status:"sold", img:"Seeking_Sun.jpg", w:1348, h:1775, bg:"linear-gradient(165deg,#c8a830 0%,#986810 100%)", desc:"" },
+      { id:118, title:"Rebirth", medium:"Oil on panel", size:"48 \u00d7 60 in", year:"2011", status:"sold", img:"Rebirth.jpg", w:1500, h:1211, bg:"linear-gradient(165deg,#3a4858 0%,#182838 100%)", desc:"" },
+      { id:119, title:"Reflections", medium:"Oil on canvas", size:"28 \u00d7 34 in", year:"2014", status:"sold", img:"Reflections.jpg", w:2951, h:2312, bg:"linear-gradient(165deg,#485870 0%,#283848 100%)", desc:"" },
+      { id:120, title:"Big Night (Empty Table)", medium:"Oil on canvas", size:"40 \u00d7 60 in", year:"2016", status:"sold", img:"Empty.jpg", w:3299, h:2549, bg:"linear-gradient(165deg,#303838 0%,#181818 100%)", desc:"" },
+      { id:121, title:"The First Date", medium:"Oil on linen", size:"28 \u00d7 20 in", year:"2017", status:"sold", img:"The_First_Date.jpg", w:2808, h:3474, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:122, title:"Beautiful Julia", medium:"Oil on illustration board", size:"24 \u00d7 36 in", year:"2008", status:"sold", img:"Beautiful_Julia.jpg", w:2382, h:1533, bg:"linear-gradient(165deg,#5a4838 0%,#382818 100%)", desc:"" },
+      { id:123, title:"She Found Something", medium:"Oil on canvas", size:"14 \u00d7 10 in", year:"2009", status:"sold", img:"She_Found_Something.jpg", w:1234, h:1688, bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
+      { id:124, title:"Anonymous", medium:"Oil on panel", size:"32 \u00d7 26 in", year:"2013", status:"sold", img:"Anonymous.jpg", w:2693, h:3433, bg:"linear-gradient(165deg,#5a4840 0%,#382820 100%)", desc:"" },
+      { id:125, title:"Amanda Lee Anderson", medium:"Oil on panel", size:"24 \u00d7 18 in", year:"2008", status:"sold", img:"Amanda_Lee_Anderson.jpg", w:1054, h:1323, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:126, title:"Keeping", medium:"Oil on illustration board", size:"12 \u00d7 16 in", year:"2011", status:"available", img:"Keeping.jpg", w:2121, h:1539, bg:"linear-gradient(165deg,#686030 0%,#484010 100%)", desc:"" },
+      { id:127, title:"Plating 1", medium:"Oil on illustration board", size:"20 \u00d7 24 in", year:"2013", status:"available", img:"Plating_1.jpg", w:2597, h:2220, bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
+      { id:128, title:"Mr. Garcia's Sheep", medium:"Pencil on illustration board", size:"48 \u00d7 36 in", year:"2012", status:"sold", img:"Mr_Garcias_Sheep.jpg", w:2000, h:1503, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:129, title:"The Horse Trophy", medium:"Oil on metal", size:"30 \u00d7 46 \u00d7 20 in", year:"2018", status:"sold", img:"The_Horse-Trophy.jpg", w:2000, h:1079, bg:"linear-gradient(165deg,#8a7860 0%,#5a4830 100%)", desc:"Oil painted directly on a found metal trough. References Roman sarcophagus relief." },
+      { id:130, title:"Self Portrait in Profile", medium:"Pencil on paper", size:"40 \u00d7 28 in", year:"2007", status:"sold", img:"Self_Portrait_in_Profile.jpg", w:576, h:620, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
     
-      { id:131, title:"Plating 3", medium:"Oil on illustration board", size:"14 x 16 in", year:"2013", status:"available", img:"Plating_3.jpg", bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
-      { id:132, title:"Attempting Not to Change", medium:"Oil on panel", size:"20 x 30 in", year:"2012", status:"available", img:"Attempting_not_to_Change.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:133, title:"Plating 2", medium:"Oil on panel", size:"12 x 18 in", year:"2013", status:"available", img:"Plating_2.jpg", bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
-      { id:134, title:"Building Fences", medium:"Pencil on illustration board", size:"30 x 40 in", year:"2010", status:"available", img:"Building_Fences.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
-      { id:135, title:"Mending Fences", medium:"Pencil on illustration board", size:"40 x 60 in", year:"2011", status:"available", img:"Mending_Fences.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
-      { id:136, title:"Beginnings", medium:"Oil on linen", size:"16 x 12 in", year:"2004", status:"sold", img:"Beginnings.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:137, title:"Mrs. Trier", medium:"Oil on linen", size:"18 x 24 in", year:"2006", status:"sold", img:"Mrs_Trier.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:138, title:"Balance of Light", medium:"Oil on panel", size:"30 x 60 in", year:"2011", status:"sold", img:"Balance_of_Light.jpg", bg:"linear-gradient(165deg,#c8b870 0%,#988830 100%)", desc:"" },
-      { id:139, title:"Balance", medium:"Oil on panel", size:"16 x 50 in", year:"2011", status:"sold", img:"Balance.jpg", bg:"linear-gradient(165deg,#c8b870 0%,#988830 100%)", desc:"" },
-      { id:140, title:"Brothers", medium:"Oil on panel", size:"20 x 32 in", year:"2010", status:"sold", img:"Brothers.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:141, title:"Grey Day", medium:"Oil on panel", size:"20 x 60 in", year:"2008", status:"sold", img:"Grey_Day.jpg", bg:"linear-gradient(165deg,#808888 0%,#505858 100%)", desc:"" },
-      { id:142, title:"Julie", medium:"Oil on panel", size:"10 x 7 in", year:"2008", status:"sold", img:"Julie.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:143, title:"Regrowth", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Regrowth.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
-      { id:144, title:"Returning Home", medium:"Oil on panel", size:"36 x 48 in", year:"2015", status:"sold", img:"Returning_Home.jpg", bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
-      { id:145, title:"Setting Over the Burn", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Setting_Over_the_Burn.jpg", bg:"linear-gradient(165deg,#c8a830 0%,#805808 100%)", desc:"" },
-      { id:146, title:"Paris Apartment", medium:"Pencil on paper", size:"18 x 12 in", year:"2009", status:"sold", img:"Paris_Apartment.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
-      { id:147, title:"The Singer", medium:"Pencil on paper", size:"24 x 18 in", year:"2008", status:"sold", img:"The_Singer.jpg", bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
-      { id:148, title:"Engulf", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Engulf.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201008 100%)", desc:"" },
+      { id:131, title:"Plating 3", medium:"Oil on illustration board", size:"14 x 16 in", year:"2013", status:"available", img:"Plating_3.jpg", w:400, h:338, bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
+      { id:132, title:"Attempting Not to Change", medium:"Oil on panel", size:"20 x 30 in", year:"2012", status:"available", img:"Attempting_not_to_Change.jpg", w:400, h:234, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:133, title:"Plating 2", medium:"Oil on panel", size:"12 x 18 in", year:"2013", status:"available", img:"Plating_2.jpg", w:400, h:292, bg:"linear-gradient(165deg,#4a4838 0%,#282818 100%)", desc:"" },
+      { id:134, title:"Building Fences", medium:"Pencil on illustration board", size:"30 x 40 in", year:"2010", status:"available", img:"Building_Fences.jpg", w:1078, h:800, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:135, title:"Mending Fences", medium:"Pencil on illustration board", size:"40 x 60 in", year:"2011", status:"available", img:"Mending_Fences.jpg", w:986, h:701, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:136, title:"Beginnings", medium:"Oil on linen", size:"16 x 12 in", year:"2004", status:"sold", img:"Beginnings.jpg", w:400, h:486, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:137, title:"Mrs. Trier", medium:"Oil on linen", size:"18 x 24 in", year:"2006", status:"sold", img:"Mrs_Trier.jpg", w:400, h:310, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:138, title:"Balance of Light", medium:"Oil on panel", size:"30 x 60 in", year:"2011", status:"sold", img:"Balance_of_Light.jpg", w:400, h:196, bg:"linear-gradient(165deg,#c8b870 0%,#988830 100%)", desc:"" },
+      { id:139, title:"Balance", medium:"Oil on panel", size:"16 x 50 in", year:"2011", status:"sold", img:"Balance.jpg", w:400, h:140, bg:"linear-gradient(165deg,#c8b870 0%,#988830 100%)", desc:"" },
+      { id:140, title:"Brothers", medium:"Oil on panel", size:"20 x 32 in", year:"2010", status:"sold", img:"Brothers.jpg", w:1240, h:774, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:141, title:"Grey Day", medium:"Oil on panel", size:"20 x 60 in", year:"2008", status:"sold", img:"Grey_Day.jpg", w:400, h:143, bg:"linear-gradient(165deg,#808888 0%,#505858 100%)", desc:"" },
+      { id:142, title:"Julie", medium:"Oil on panel", size:"10 x 7 in", year:"2008", status:"sold", img:"Julie.jpg", w:400, h:496, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:143, title:"Regrowth", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Regrowth.jpg", w:400, h:317, bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
+      { id:144, title:"Returning Home", medium:"Oil on panel", size:"36 x 48 in", year:"2015", status:"sold", img:"Returning_Home.jpg", w:400, h:299, bg:"linear-gradient(165deg,#5a5040 0%,#383020 100%)", desc:"" },
+      { id:145, title:"Setting Over the Burn", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Setting_Over_the_Burn.jpg", w:400, h:299, bg:"linear-gradient(165deg,#c8a830 0%,#805808 100%)", desc:"" },
+      { id:146, title:"Paris Apartment", medium:"Pencil on paper", size:"18 x 12 in", year:"2009", status:"sold", img:"Paris_Apartment.jpg", w:560, h:800, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:147, title:"The Singer", medium:"Pencil on paper", size:"24 x 18 in", year:"2008", status:"sold", img:"The_Singer.jpg", w:400, h:533, bg:"linear-gradient(165deg,#d8d4ce 0%,#aeaaa4 100%)", desc:"" },
+      { id:148, title:"Engulf", medium:"Oil on panel", size:"36 x 48 in", year:"2011", status:"sold", img:"Engulf.jpg", w:400, h:300, bg:"linear-gradient(165deg,#3a3020 0%,#201008 100%)", desc:"" },
     ];
 
     var shopData = [
@@ -648,28 +688,76 @@
       { type:"Commission", title:"Original Commission", desc:"Studio commission \u2014 discuss scale, medium, and subject directly.", price:"Inquire for price", img:"The_Preparation_for_the_Last_Supper.jpg", bg:"linear-gradient(135deg,#5c5248 0%,#32281e 100%)", action:"inquire" },
     ];
 
+    // Each work's own address, made from its title:
+    // "Ground Control to Major Tom" -> readlockhart.org/#ground-control-to-major-tom
+    // Changing a title changes its address, so links already sent out would stop working.
+    function slugOf(work) {
+      return work.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/['\u2019.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function altOf(work) { return work.title + ', ' + work.year + ', ' + work.medium; }
+
     function makeCard(work, isArchive, dataSet) {
-      var el = document.createElement('div');
+      var el = document.createElement('a');
       el.className = 'work-item fade-up';
+      el.href = '#' + slugOf(work);
       el.dataset.id = work.id;
       el.dataset.source = isArchive ? 'archive' : 'main';
-      var thumbHTML = work.img
-        ? '<img class="work-thumb" src="' + work.img + '" alt="' + work.title + '" loading="lazy">'
-        : '<div class="work-thumb-ph" style="background:' + work.bg + ';"></div>';
-      var badgeCls = work.status === 'available' ? 'badge-avail' : 'badge-sold';
-      var badgeTxt = work.status === 'available' ? 'Available' : 'Sold';
-      el.innerHTML = thumbHTML +
-        '<div class="work-overlay">' +
-          (work.status ? '<span class="work-badge ' + badgeCls + '">' + badgeTxt + '</span>' : '') +
-          '<div class="work-info">' +
-            '<p class="work-title">' + work.title + '</p>' +
-            '<p class="work-meta">' + work.medium + (work.size ? ' \u00b7 ' + work.size : '') + ' \u00b7 ' + work.year + '</p>' +
-          '</div>' +
-        '</div>';
-      el.addEventListener('click', function() {
+      var badge = work.status
+        ? '<span class="work-badge ' + (work.status === 'available' ? 'badge-avail">Available' : 'badge-sold">Sold') + '</span>'
+        : '';
+      el.innerHTML =
+        '<span class="work-frame">' +
+          '<img class="work-thumb" src="' + work.img + '" alt="' + altOf(work) + '"' +
+            (work.w ? ' width="' + work.w + '" height="' + work.h + '"' : '') + ' loading="lazy">' + badge +
+        '</span>' +
+        '<span class="work-caption">' +
+          '<span class="work-title">' + work.title + '</span>' +
+          '<span class="work-meta">' + work.year + ' \u00b7 ' + work.medium + (work.size ? ' \u00b7 ' + work.size : '') + '</span>' +
+        '</span>';
+      el.dataset.ratio = work.w ? work.w / work.h : 1;
+      if (!work.w) el.querySelector('img').addEventListener('load', function() {
+        el.dataset.ratio = this.naturalWidth / this.naturalHeight; layoutGrids(true);
+      });
+      el.addEventListener('click', function(e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
         openLB(work.id, dataSet || (isArchive ? archiveData : worksData));
       });
       return el;
+    }
+
+    // Arrange each grid in full-width rows. Within a row all paintings share one height;
+    // row breaks are chosen so that heights stay as even as possible.
+    var lastGridWidth = 0;
+    function layoutGrids(force) {
+      var width = document.getElementById('grid-new').clientWidth;
+      if (!force && width === lastGridWidth) return;
+      lastGridWidth = width;
+      var gap = 24, target = width > 900 ? 330 : 260;
+      document.querySelectorAll('.works-grid').forEach(function(grid) {
+        var items = Array.prototype.slice.call(grid.querySelectorAll('.work-item'));
+        var n = items.length, best = [0], from = [0];
+        for (var end = 1; end <= n; end++) {
+          best[end] = Infinity;
+          for (var start = end - 1, sum = 0; start >= 0; start--) {
+            sum += +items[start].dataset.ratio;
+            var height = (width - gap * (end - start - 1)) / sum;
+            var cost = best[start] + Math.pow(Math.log(height / target), 2);
+            if (cost < best[end]) { best[end] = cost; from[end] = start; }
+            if (height < target / 2) break;
+          }
+        }
+        var rows = [];
+        for (var e = n; e > 0; e = from[e]) rows.unshift(items.slice(from[e], e));
+        grid.innerHTML = '';
+        rows.forEach(function(group) {
+          var row = document.createElement('div');
+          row.className = 'work-row';
+          group.forEach(function(item) { item.style.flex = item.dataset.ratio + ' 1 0'; row.appendChild(item); });
+          grid.appendChild(row);
+        });
+      });
     }
 
     function populateWorks() {
@@ -691,13 +779,16 @@
       archiveData.forEach(function(w) {
         archiveGrid.appendChild(makeCard(w, true));
       });
+      layoutGrids(true);
+      window.addEventListener('resize', function() { layoutGrids(); });
     }
 
     function populateShop() {
       var grid = document.getElementById('shop-grid');
       shopData.forEach(function(item) {
+        var pictured = newData.concat(worksData, archiveData).find(function(w) { return w.img === item.img; });
         var imgHTML = item.img
-          ? '<img class="shop-card-img" src="' + item.img + '" alt="' + item.title + '" loading="lazy">'
+          ? '<img class="shop-card-img" src="' + item.img + '" alt="' + (pictured ? altOf(pictured) : item.title) + '" loading="lazy">'
           : '<div class="shop-card-img-ph" style="background:' + item.bg + ';"></div>';
         var btn = item.action === 'print'
           ? '<a href="#contact" class="btn-inquire-dark">Order Print</a>'
@@ -733,11 +824,16 @@
       var btn = document.getElementById('archive-toggle');
       if (archiveOpen) {
         panel.classList.add('open');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        setTimeout(function() { if (archiveOpen) panel.style.maxHeight = 'none'; }, 850);
         btn.querySelector('.archive-btn-text').innerHTML = '&#8593;&nbsp; Close Archive';
         btn.setAttribute('aria-expanded', 'true');
         observeFades();
       } else {
         panel.classList.remove('open');
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+        panel.offsetHeight;
+        panel.style.maxHeight = '0';
         btn.querySelector('.archive-btn-text').innerHTML = '&#8595;&nbsp; Extended Archive';
         btn.setAttribute('aria-expanded', 'false');
       }
@@ -751,12 +847,30 @@
       renderLB();
       document.getElementById('lightbox').classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (location.hash !== '#' + slugOf(currentData[lbIdx])) history.pushState(null, '', '#' + slugOf(currentData[lbIdx]));
     }
+    function stepLB(step) {
+      lbIdx = (lbIdx + step + currentData.length) % currentData.length;
+      renderLB();
+      document.getElementById('lightbox').scrollTop = 0;
+      history.replaceState(null, '', '#' + slugOf(currentData[lbIdx]));
+    }
+    // Open the lightbox when the address names a work; close it when it no longer does (Back button).
+    function openFromAddress() {
+      var slug = location.hash.slice(1).toLowerCase(), found = false;
+      [newData, worksData, archiveData].forEach(function(set) {
+        set.forEach(function(w) {
+          if (!found && slug && slugOf(w) === slug) { found = true; openLB(w.id, set); }
+        });
+      });
+      if (!found && document.getElementById('lightbox').classList.contains('open')) hideLB();
+    }
+    window.addEventListener('popstate', openFromAddress);
     function renderLB() {
       var w = currentData[lbIdx];
       var imgWrap = document.getElementById('lb-img-wrap');
       imgWrap.innerHTML = w.img
-        ? '<img src="' + w.img + '" alt="' + w.title + '">'
+        ? '<img src="' + w.img + '" alt="' + altOf(w) + '">'
         : '<div class="lb-img-ph" style="background:' + w.bg + ';"></div>';
       document.getElementById('lb-title').textContent = w.title;
       document.getElementById('lb-detail').innerHTML = w.medium + (w.size ? '<br>' + w.size : '') + '<br>' + w.year;
@@ -770,9 +884,13 @@
         actionEl.innerHTML = '<span style="font-family:var(--font-display);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--slate);">Sold</span>';
       }
     }
-    function closeLB() {
+    function hideLB() {
       document.getElementById('lightbox').classList.remove('open');
       document.body.style.overflow = '';
+    }
+    function closeLB() {
+      hideLB();
+      history.replaceState(null, '', location.pathname + location.search);
     }
     document.getElementById('lb-close').addEventListener('click', closeLB);
     document.getElementById('lightbox').addEventListener('click', function(e) {
@@ -780,20 +898,46 @@
     });
     document.getElementById('lb-prev').addEventListener('click', function(e) {
       e.stopPropagation();
-      lbIdx = (lbIdx - 1 + currentData.length) % currentData.length;
-      renderLB();
+      stepLB(-1);
     });
     document.getElementById('lb-next').addEventListener('click', function(e) {
       e.stopPropagation();
-      lbIdx = (lbIdx + 1) % currentData.length;
-      renderLB();
+      stepLB(1);
     });
     document.addEventListener('keydown', function(e) {
       if (!document.getElementById('lightbox').classList.contains('open')) return;
       if (e.key === 'Escape') closeLB();
-      if (e.key === 'ArrowLeft')  { lbIdx = (lbIdx - 1 + currentData.length) % currentData.length; renderLB(); }
-      if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % currentData.length; renderLB(); }
+      if (e.key === 'ArrowLeft')  stepLB(-1);
+      if (e.key === 'ArrowRight') stepLB(1);
     });
+
+    // SWIPE  (left = next, right = previous). Ignored while pinching or zoomed in.
+    (function() {
+      var box = document.getElementById('lightbox'), start = null;
+      box.addEventListener('touchstart', function(e) {
+        var zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
+        start = e.touches.length === 1 && !zoomed ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      }, { passive: true });
+      box.addEventListener('touchend', function(e) {
+        if (!start) return;
+        var dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+        start = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLB(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    // PHONE MENU
+    (function() {
+      var btn = document.getElementById('menu-btn'), links = document.getElementById('nav-links');
+      function setMenu(open) {
+        links.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', function() { setMenu(!links.classList.contains('open')); });
+      links.addEventListener('click', function(e) { if (e.target.closest('a')) setMenu(false); });
+      document.addEventListener('click', function(e) { if (!e.target.closest('nav')) setMenu(false); });
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') setMenu(false); });
+    })();
 
     function observeFades() {
       var obs = new IntersectionObserver(function(entries) {
@@ -825,6 +969,7 @@
     populateWorks();
     populateShop();
     observeFades();
+    openFromAddress();
   </script>
 
   <!-- FOOTER -->
