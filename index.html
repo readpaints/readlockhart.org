@@ -129,7 +129,7 @@
     .fade-up.visible { opacity: 1; transform: translateY(0); }
 
     /* WORKS */
-    #works { padding: 120px 80px; max-width: var(--max-w); margin: 0 auto; }
+    #works, #new-work { padding: 120px 80px; max-width: var(--max-w); margin: 0 auto; }
     .works-tabs {
       display: flex; gap: 0; margin-bottom: 48px;
       border-bottom: 1px solid var(--linen);
@@ -308,7 +308,7 @@
       .hero { grid-template-columns: 1fr; }
       .hero-image { display: none; }
       .hero-text { padding: 60px 24px; }
-      #works { padding: 80px 24px; }
+      #works, #new-work { padding: 80px 24px; }
       .works-grid { grid-template-columns: 1fr 1fr; }
       .shop-inner { padding: 0 24px; }
       .shop-grid { grid-template-columns: 1fr 1fr; }
@@ -396,6 +396,14 @@
       <img src="The_Preparation_for_the_Last_Supper.jpg" alt="The Preparation for the Last Supper, 2014" style="object-position: center top;">
     </div>
   </div>
+
+  <hr class="full-rule">
+
+  <!-- NEW WORK -->
+  <section id="new-work">
+    <h2 class="section-title fade-up">New Work &middot; The Hague 2026</h2>
+    <div class="works-grid" id="grid-new"></div>
+  </section>
 
   <hr class="full-rule">
 
@@ -554,15 +562,19 @@
     // FRONT PAGE WORKS  (13 selected works)
     // ─────────────────────────────────────────────
     var worksData = [
+      // New Work: category "new" also fills the New Work section. status "" shows no Available/Sold label.
+      { id:14, title:"Ground Control to Major Tom", medium:"Oil on panel", size:"24 \u00d7 16.5 in (61 \u00d7 42 cm)", year:"2026", category:"new", status:"", img:"Ground_Control_to_Major_Tom.jpg", bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
+      { id:15, title:"Grace", medium:"Oil on panel", size:"15.75 \u00d7 11.75 in (40 \u00d7 30 cm)", year:"2026", category:"new", status:"", img:"Grace.jpg", bg:"linear-gradient(165deg,#5a4830 0%,#382818 100%)", desc:"" },
+      { id:16, title:"Kris Resting", medium:"Oil on panel", size:"11.75 \u00d7 15.75 in (30 \u00d7 40 cm)", year:"2026", category:"new", status:"", img:"Kris_Resting.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
       { id:1,  title:"The Preparation for the Last Supper", medium:"Oil on linen", size:"82 \u00d7 144 in", year:"2014", category:"past", status:"sold", img:"The_Preparation_for_the_Last_Supper.jpg", bg:"linear-gradient(165deg,#5c5248 0%,#32281e 100%)", desc:"MFA thesis work. Pennsylvania Academy of the Fine Arts, 2014." },
       { id:2,  title:"The Allegory of the Cave", medium:"Oil on linen", size:"84 \u00d7 122 in", year:"2012", category:"past", status:"sold", img:"The_Allegory_of_the_Cave.jpg", bg:"linear-gradient(165deg,#7a6a50 0%,#4a3e2e 100%)", desc:"" },
       { id:3,  title:"The Narrator", medium:"Oil on linen", size:"80 \u00d7 110 in", year:"2015", category:"past", status:"sold", img:"The_Narrator.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201c10 100%)", desc:"" },
       { id:4,  title:"The Theater of Michael Fried", medium:"Oil on canvas", size:"54 \u00d7 66 in", year:"2013", category:"past", status:"sold", img:"The_Theater_of_Michael_Fried.jpg", bg:"linear-gradient(165deg,#2a2018 0%,#5c3020 100%)", desc:"" },
-      { id:5,  title:"The Death of the Artist", medium:"Oil on linen", size:"80 \u00d7 132 in", year:"2012", category:"available", status:"available", img:"The_Death_of_the_Artist.jpg", bg:"linear-gradient(165deg,#3a3530 0%,#232018 100%)", desc:"" },
       { id:6,  title:"The Descent", medium:"Oil on linen", size:"80 \u00d7 116 in", year:"2015", category:"available", status:"available", img:"The_Descent.jpg", bg:"linear-gradient(165deg,#5a5248 0%,#2e2a24 100%)", desc:"" },
       { id:7,  title:"Big Night", medium:"Oil on canvas", size:"40 \u00d7 60 in", year:"2016", category:"past", status:"sold", img:"Big_Night.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201808 100%)", desc:"" },
       { id:8,  title:"The Start", medium:"Oil on panel", size:"48 \u00d7 60 in", year:"2012", category:"past", status:"sold", img:"The_Start.jpg", bg:"linear-gradient(165deg,#3a3838 0%,#1e1c1a 100%)", desc:"" },
       { id:9,  title:"These Are the Parties I Remember", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"These_are_the_Parties_I_remember.jpg", bg:"linear-gradient(165deg,#8a7040 0%,#5a4820 100%)", desc:"" },
+      { id:5,  title:"The Death of the Artist", medium:"Oil on linen", size:"80 \u00d7 132 in", year:"2012", category:"available", status:"available", img:"The_Death_of_the_Artist.jpg", bg:"linear-gradient(165deg,#3a3530 0%,#232018 100%)", desc:"" },
       { id:10, title:"The Cave of Forgotten Dimensions", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_Cave_of_Forgotten_Dimensions.jpg", bg:"linear-gradient(165deg,#3a2818 0%,#5a3820 100%)", desc:"" },
       { id:11, title:"The World He Makes for Himself", medium:"Oil on linen", size:"36 \u00d7 36 in", year:"2025", category:"available", status:"available", img:"The_World_He_Makes_for_Himself.jpg", bg:"linear-gradient(165deg,#6a7840 0%,#3a4820 100%)", desc:"" },
       { id:12, title:"After Larry, His Three Planes", medium:"Oil on linen", size:"30 \u00d7 52 in", year:"2019", category:"available", status:"available", img:"After_Larry_His_Three_Planes.jpg", bg:"linear-gradient(165deg,#208060 0%,#104830 100%)", desc:"For Larry Bell. On the three spatial planes of glass: surface, thickness, depth." },
@@ -625,9 +637,9 @@
     ];
 
     var shopData = [
-      { type:"Original Painting", title:"The Death of the Artist", desc:"Oil on linen, 80 \u00d7 132 in, 2012.", price:"Inquire for price", img:"The_Death_of_the_Artist.jpg", bg:"linear-gradient(135deg,#3a3530 0%,#232018 100%)", action:"inquire" },
       { type:"Original Painting", title:"The Descent", desc:"Oil on linen, 80 \u00d7 116 in, 2015.", price:"Inquire for price", img:"The_Descent.jpg", bg:"linear-gradient(135deg,#5a5248 0%,#2e2a24 100%)", action:"inquire" },
       { type:"Original Painting", title:"The Soloist", desc:"Oil on linen, 48 \u00d7 72 in, 2015.", price:"Inquire for price", img:"The_Soloist.jpg", bg:"linear-gradient(135deg,#3a3020 0%,#604020 100%)", action:"inquire" },
+      { type:"Original Painting", title:"The Death of the Artist", desc:"Oil on linen, 80 \u00d7 132 in, 2012.", price:"Inquire for price", img:"The_Death_of_the_Artist.jpg", bg:"linear-gradient(135deg,#3a3530 0%,#232018 100%)", action:"inquire" },
       { type:"Original Painting", title:"After Larry, His Three Planes", desc:"Oil on linen, 30 \u00d7 52 in, 2019.", price:"Inquire for price", img:"After_Larry_His_Three_Planes.jpg", bg:"linear-gradient(135deg,#208060 0%,#104830 100%)", action:"inquire" },
       { type:"Fine Art Print", title:"Available as Gicl\u00e9e Print", desc:"Archival gicl\u00e9e on cotton rag. Multiple sizes, framed or unframed.", price:"From $85", img:"The_Allegory_of_the_Cave.jpg", bg:"linear-gradient(135deg,#7a6a50 0%,#4a3e2e 100%)", action:"print" },
       { type:"Commission", title:"Original Commission", desc:"Studio commission \u2014 discuss scale, medium, and subject directly.", price:"Inquire for price", img:"The_Preparation_for_the_Last_Supper.jpg", bg:"linear-gradient(135deg,#5c5248 0%,#32281e 100%)", action:"inquire" },
@@ -645,7 +657,7 @@
       var badgeTxt = work.status === 'available' ? 'Available' : 'Sold';
       el.innerHTML = thumbHTML +
         '<div class="work-overlay">' +
-          '<span class="work-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+          (work.status ? '<span class="work-badge ' + badgeCls + '">' + badgeTxt + '</span>' : '') +
           '<div class="work-info">' +
             '<p class="work-title">' + work.title + '</p>' +
             '<p class="work-meta">' + work.medium + (work.size ? ' \u00b7 ' + work.size : '') + ' \u00b7 ' + work.year + '</p>' +
@@ -664,7 +676,9 @@
         past:      document.getElementById('grid-past'),
         drawings:  document.getElementById('grid-drawings')
       };
+      var newGrid = document.getElementById('grid-new');
       worksData.forEach(function(w) {
+        if (w.category === 'new') newGrid.appendChild(makeCard(w, false));
         grids.all.appendChild(makeCard(w, false));
         if (w.category === 'available') grids.available.appendChild(makeCard(w, false));
         if (w.category === 'past')      grids.past.appendChild(makeCard(w, false));
@@ -747,6 +761,8 @@
       var actionEl = document.getElementById('lb-action');
       if (w.status === 'available') {
         actionEl.innerHTML = '<a href="#contact" class="btn-inquire" onclick="closeLB()">Inquire About This Work</a>';
+      } else if (!w.status) {
+        actionEl.innerHTML = '';
       } else {
         actionEl.innerHTML = '<span style="font-family:var(--font-display);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--slate);">Sold</span>';
       }
