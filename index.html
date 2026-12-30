@@ -562,10 +562,10 @@
     // FRONT PAGE WORKS  (13 selected works)
     // ─────────────────────────────────────────────
     var worksData = [
-      // New Work: category "new" also fills the New Work section. status "" shows no Available/Sold label.
-      { id:14, title:"Ground Control to Major Tom", medium:"Oil on panel", size:"24 \u00d7 16.5 in (61 \u00d7 42 cm)", year:"2026", category:"new", status:"", img:"Ground_Control_to_Major_Tom.jpg", bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
-      { id:15, title:"Grace", medium:"Oil on panel", size:"15.75 \u00d7 11.75 in (40 \u00d7 30 cm)", year:"2026", category:"new", status:"", img:"Grace.jpg", bg:"linear-gradient(165deg,#5a4830 0%,#382818 100%)", desc:"" },
-      { id:16, title:"Kris Resting", medium:"Oil on panel", size:"11.75 \u00d7 15.75 in (30 \u00d7 40 cm)", year:"2026", category:"new", status:"", img:"Kris_Resting.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
+      // New Work: category "new" also fills the New Work section. Set status to "available" or "sold".
+      { id:14, title:"Ground Control to Major Tom", medium:"Oil on panel", size:"24 \u00d7 16.5 in (61 \u00d7 42 cm)", year:"2026", category:"new", status:"available", img:"Ground_Control_to_Major_Tom.jpg", bg:"linear-gradient(165deg,#5a4038 0%,#382018 100%)", desc:"" },
+      { id:15, title:"Grace", medium:"Oil on panel", size:"15.75 \u00d7 11.75 in (40 \u00d7 30 cm)", year:"2026", category:"new", status:"available", img:"Grace.jpg", bg:"linear-gradient(165deg,#5a4830 0%,#382818 100%)", desc:"" },
+      { id:16, title:"Kris Resting", medium:"Oil on panel", size:"11.75 \u00d7 15.75 in (30 \u00d7 40 cm)", year:"2026", category:"new", status:"available", img:"Kris_Resting.jpg", bg:"linear-gradient(165deg,#486030 0%,#284010 100%)", desc:"" },
       { id:1,  title:"The Preparation for the Last Supper", medium:"Oil on linen", size:"82 \u00d7 144 in", year:"2014", category:"past", status:"sold", img:"The_Preparation_for_the_Last_Supper.jpg", bg:"linear-gradient(165deg,#5c5248 0%,#32281e 100%)", desc:"MFA thesis work. Pennsylvania Academy of the Fine Arts, 2014." },
       { id:2,  title:"The Allegory of the Cave", medium:"Oil on linen", size:"84 \u00d7 122 in", year:"2012", category:"past", status:"sold", img:"The_Allegory_of_the_Cave.jpg", bg:"linear-gradient(165deg,#7a6a50 0%,#4a3e2e 100%)", desc:"" },
       { id:3,  title:"The Narrator", medium:"Oil on linen", size:"80 \u00d7 110 in", year:"2015", category:"past", status:"sold", img:"The_Narrator.jpg", bg:"linear-gradient(165deg,#3a3020 0%,#201c10 100%)", desc:"" },
@@ -680,7 +680,7 @@
       worksData.forEach(function(w) {
         if (w.category === 'new') newGrid.appendChild(makeCard(w, false));
         grids.all.appendChild(makeCard(w, false));
-        if (w.category === 'available') grids.available.appendChild(makeCard(w, false));
+        if (w.category === 'available' || (w.category === 'new' && w.status === 'available')) grids.available.appendChild(makeCard(w, false));
         if (w.category === 'past')      grids.past.appendChild(makeCard(w, false));
         if (w.category === 'drawings')  grids.drawings.appendChild(makeCard(w, false));
       });
